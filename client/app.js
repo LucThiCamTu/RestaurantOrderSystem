@@ -8,6 +8,10 @@ function switchTab(tabId, btnElement) {
 
     document.getElementById(`tab-${tabId}`).classList.add('active');
     btnElement.classList.add('active');
+
+    if (tabId === 'orders') {
+        loadOrders();
+    }
 }
 
 async function checkSystem() {
@@ -76,6 +80,7 @@ async function loadMenu(page = 1) {
                 </div>
                 <div class="menu-footer">
                     <span class="menu-price">${Number(item.price).toLocaleString('vi-VN')} đ</span>
+                    <button class="btn-order" onclick="openOrderModal(${item.id}, '${item.name.replace(/'/g, "\\'")}', ${item.price})">+ Đặt món</button>
                 </div>
             </div>
         `).join('');
@@ -102,7 +107,104 @@ function renderPagination(current, total) {
     container.innerHTML = html;
 }
 
+function openOrderModal(id, name, price) {
+    document.getElementById('modal-item-id').value = id;
+    document.getElementById('modal-item-name').innerText = `${name} — ${Number(price).toLocaleString('vi-VN')} đ`;
+    document.getElementById('order-quantity').value = 1;
+    document.getElementById('order-feedback').innerText = '';
+    document.getElementById('order-modal').classList.add('show');
+}
+
+function closeOrderModal() {
+    document.getElementById('order-modal').classList.remove('show');
+}
+
+async function submitOrder() {
+    const menuItemId = parseInt(document.getElementById('modal-item-id').value);
+    const customerName = document.getElementById('customer-name').value.trim();
+    const quantity = parseInt(document.getElementById('order-quantity').value);
+    const feedback = document.getElementById('order-feedback');
+    const btn = document.getElementById('btn-submit-order');
+
+    if (!customerName) {
+        feedback.style.color = '#dc2626';
+        feedback.innerText = 'Vui lòng nhập tên khách hàng hoặc số bàn!';
+        return;
+    }
+
+    btn.disabled = true;
+    btn.innerText = 'Đang gửi đơn...';
+
+    try {
+        const res = await fetch(`${API_URL}/api/orders`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ customerName, menuItemId, quantity })
+        });
+        const data = await res.json();
+
+        if (res.ok && data.success) {
+            feedback.style.color = '#059669';
+            feedback.innerText = '✅ ' + data.message;
+            loadOrders();
+            setTimeout(() => {
+                closeOrderModal();
+            }, 1200);
+        } else {
+            feedback.style.color = '#dc2626';
+            feedback.innerText = data.message || 'Đặt món thất bại!';
+        }
+    } catch (error) {
+        feedback.style.color = '#dc2626';
+        feedback.innerText = 'Lỗi kết nối đến server!';
+    } finally {
+        btn.disabled = false;
+        btn.innerText = 'Xác nhận đặt món';
+    }
+}
+
+async function loadOrders() {
+    const tbody = document.getElementById('orders-table-body');
+    const totalOrdersStat = document.getElementById('stat-total-orders');
+
+    try {
+        const res = await fetch(`${API_URL}/api/orders`);
+        const result = await res.json();
+        const orders = result.data || [];
+
+        if (totalOrdersStat) {
+            totalOrdersStat.innerText = orders.length;
+        }
+
+        if (orders.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">Chưa có đơn hàng nào. Hãy qua mục Thực đơn để đặt món!</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = orders.map(o => {
+            const statusClass = o.status === 'Completed' ? 'badge-completed' : (o.status === 'Cooking' ? 'badge-cooking' : 'badge-pending');
+            const statusText = o.status === 'Completed' ? 'Hoàn thành' : (o.status === 'Cooking' ? 'Đang nấu' : 'Chờ bếp xử lý');
+            const timeStr = new Date(o.createdAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+            return `
+                <tr>
+                    <td><strong>#${o.id}</strong></td>
+                    <td>${o.customerName}</td>
+                    <td>${o.menuItemName}</td>
+                    <td>${o.quantity}</td>
+                    <td><strong>${Number(o.totalPrice).toLocaleString('vi-VN')} đ</strong></td>
+                    <td><span class="badge ${statusClass}">${statusText}</span></td>
+                    <td>${timeStr}</td>
+                </tr>
+            `;
+        }).join('');
+    } catch (error) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#dc2626;">Lỗi tải danh sách đơn hàng!</td></tr>';
+    }
+}
+
 window.addEventListener('DOMContentLoaded', () => {
     checkSystem();
     loadMenu(1);
+    loadOrders();
 });

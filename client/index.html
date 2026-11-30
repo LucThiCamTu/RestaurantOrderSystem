@@ -48,8 +48,8 @@
                     </div>
                     <div class="stat-card">
                         <span class="stat-label">ĐƠN HÀNG HÔM NAY</span>
-                        <div class="stat-value">0</div>
-                        <span class="stat-sub">Sẵn sàng cho Tuần 3</span>
+                        <div class="stat-value" id="stat-total-orders">0</div>
+                        <span class="stat-sub">Đã gửi vào hàng đợi RabbitMQ</span>
                     </div>
                 </div>
 
@@ -62,7 +62,7 @@
             <section id="tab-menu" class="tab-panel">
                 <div class="page-header">
                     <h1>Thực đơn</h1>
-                    <p>Danh sách món ăn phục vụ hôm nay (Phân trang từ PostgreSQL)</p>
+                    <p>Chọn món ăn để gửi đơn trực tiếp xuống bộ phận bếp</p>
                 </div>
 
                 <div id="menu-list" class="menu-grid">
@@ -73,13 +73,31 @@
             </section>
 
             <section id="tab-orders" class="tab-panel">
-                <div class="page-header">
-                    <h1>Đơn hàng & Bếp</h1>
-                    <p>Quản lý đặt món và hàng đợi xử lý tại bếp (RabbitMQ)</p>
+                <div class="page-header" style="display:flex; justify-content:space-between; align-items:center;">
+                    <div>
+                        <h1>Đơn hàng & Bếp</h1>
+                        <p>Danh sách đơn hàng đã đặt và trạng thái xử lý tại bếp</p>
+                    </div>
+                    <button onclick="loadOrders()" class="btn-primary">Làm mới danh sách</button>
                 </div>
-                <div class="info-box">
-                    <h3>Tính năng đang phát triển (Tuần 3 & Tuần 4)</h3>
-                    <p>Chức năng tạo đơn hàng (POST /api/orders) và đẩy sự kiện sang Kitchen Worker qua RabbitMQ sẽ được tích hợp ở giai đoạn tiếp theo.</p>
+
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Mã đơn</th>
+                                <th>Khách hàng / Bàn</th>
+                                <th>Món ăn</th>
+                                <th>Số lượng</th>
+                                <th>Thành tiền</th>
+                                <th>Trạng thái</th>
+                                <th>Thời gian</th>
+                            </tr>
+                        </thead>
+                        <tbody id="orders-table-body">
+                            <tr><td colspan="7" style="text-align:center;">Đang tải danh sách đơn hàng...</td></tr>
+                        </tbody>
+                    </table>
                 </div>
             </section>
 
@@ -97,6 +115,31 @@
                 </div>
             </section>
         </main>
+    </div>
+
+    <div id="order-modal" class="modal-overlay">
+        <div class="modal-box">
+            <h3>Đặt món ăn</h3>
+            <p id="modal-item-name" class="modal-subtitle"></p>
+            <input type="hidden" id="modal-item-id">
+
+            <div class="form-group">
+                <label for="customer-name">Tên khách hàng hoặc Số bàn:</label>
+                <input type="text" id="customer-name" placeholder="Ví dụ: Bàn 05 - Anh Tuấn" required>
+            </div>
+
+            <div class="form-group">
+                <label for="order-quantity">Số lượng:</label>
+                <input type="number" id="order-quantity" value="1" min="1" max="50" required>
+            </div>
+
+            <div id="order-feedback" class="feedback-msg"></div>
+
+            <div class="modal-actions">
+                <button type="button" onclick="closeOrderModal()" class="btn-secondary">Hủy</button>
+                <button type="button" onclick="submitOrder()" class="btn-primary" id="btn-submit-order">Xác nhận đặt món</button>
+            </div>
+        </div>
     </div>
 
     <script src="app.js"></script>

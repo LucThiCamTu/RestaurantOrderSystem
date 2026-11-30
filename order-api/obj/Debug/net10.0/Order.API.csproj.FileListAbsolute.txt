@@ -179,3 +179,4 @@ C:\Users\Administrator\RestaurantOrderSystem\order-api\obj\Debug\net10.0\refint\
 C:\Users\Administrator\RestaurantOrderSystem\order-api\obj\Debug\net10.0\Order.API.pdb
 C:\Users\Administrator\RestaurantOrderSystem\order-api\obj\Debug\net10.0\Order.API.genruntimeconfig.cache
 C:\Users\Administrator\RestaurantOrderSystem\order-api\obj\Debug\net10.0\ref\Order.API.dll
+C:\Users\Administrator\RestaurantOrderSystem\order-api\bin\Debug\net10.0\RabbitMQ.Client.dll

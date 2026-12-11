@@ -177,7 +177,7 @@ async function loadOrders() {
         }
 
         if (orders.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">Chưa có đơn hàng nào. Hãy qua mục Thực đơn để đặt món!</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">Chưa có đơn hàng nào. Hãy qua mục Thực đơn để đặt món!</td></tr>';
             return;
         }
 
@@ -185,6 +185,15 @@ async function loadOrders() {
             const statusClass = o.status === 'Completed' ? 'badge-completed' : (o.status === 'Cooking' ? 'badge-cooking' : 'badge-pending');
             const statusText = o.status === 'Completed' ? 'Hoàn thành' : (o.status === 'Cooking' ? 'Đang nấu' : 'Chờ bếp xử lý');
             const timeStr = new Date(o.createdAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+            let actionBtn = '';
+            if (o.status === 'Pending') {
+                actionBtn = `<button class="btn-order" onclick="updateOrderStatus(${o.id}, 'Cooking')">🔥 Nhận nấu</button>`;
+            } else if (o.status === 'Cooking') {
+                actionBtn = `<button class="btn-primary" style="padding:6px 12px; font-size:12px;" onclick="updateOrderStatus(${o.id}, 'Completed')">✅ Hoàn thành</button>`;
+            } else {
+                actionBtn = `<span style="color:#15803d; font-weight:600; font-size:13px;">Đã ra món</span>`;
+            }
 
             return `
                 <tr>
@@ -195,11 +204,27 @@ async function loadOrders() {
                     <td><strong>${Number(o.totalPrice).toLocaleString('vi-VN')} đ</strong></td>
                     <td><span class="badge ${statusClass}">${statusText}</span></td>
                     <td>${timeStr}</td>
+                    <td>${actionBtn}</td>
                 </tr>
             `;
         }).join('');
     } catch (error) {
-        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#dc2626;">Lỗi tải danh sách đơn hàng!</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#dc2626;">Lỗi tải danh sách đơn hàng!</td></tr>';
+    }
+}
+
+async function updateOrderStatus(orderId, newStatus) {
+    try {
+        const res = await fetch(`${API_URL}/api/orders/${orderId}/status`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: newStatus })
+        });
+        if (res.ok) {
+            loadOrders();
+        }
+    } catch (error) {
+        alert('Lỗi cập nhật trạng thái đơn hàng!');
     }
 }
 

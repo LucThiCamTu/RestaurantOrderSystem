@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "wP9Vq/rUqlY=",
+  "dgSpecHash": "2iMrZk7mwdQ=",
   "success": true,
   "projectFilePath": "C:\\Users\\Administrator\\RestaurantOrderSystem\\kitchen-worker\\Kitchen.Worker.csproj",
   "expectedPackageFiles": [
@@ -31,6 +31,7 @@
     "C:\\Users\\Administrator\\.nuget\\packages\\microsoft.extensions.options\\10.0.14\\microsoft.extensions.options.10.0.14.nupkg.sha512",
     "C:\\Users\\Administrator\\.nuget\\packages\\microsoft.extensions.options.configurationextensions\\10.0.14\\microsoft.extensions.options.configurationextensions.10.0.14.nupkg.sha512",
     "C:\\Users\\Administrator\\.nuget\\packages\\microsoft.extensions.primitives\\10.0.14\\microsoft.extensions.primitives.10.0.14.nupkg.sha512",
+    "C:\\Users\\Administrator\\.nuget\\packages\\rabbitmq.client\\6.8.1\\rabbitmq.client.6.8.1.nupkg.sha512",
     "C:\\Users\\Administrator\\.nuget\\packages\\system.diagnostics.eventlog\\10.0.14\\system.diagnostics.eventlog.10.0.14.nupkg.sha512"
   ],
   "logs": []

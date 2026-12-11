@@ -162,6 +162,33 @@ app.MapPost("/api/orders", async (AppDbContext db, CreateOrderRequest req) =>
     });
 });
 
+app.MapPut("/api/orders/{id:int}/status", async (int id, AppDbContext db, UpdateOrderStatusRequest req) =>
+{
+    var validStatuses = new[] { "Pending", "Cooking", "Completed" };
+    if (string.IsNullOrWhiteSpace(req.Status) || !validStatuses.Contains(req.Status))
+    {
+        return Results.BadRequest(new { success = false, message = "Trạng thái không hợp lệ (Pending, Cooking, Completed)." });
+    }
+
+    var order = await db.Orders.FindAsync(id);
+    if (order == null)
+    {
+        return Results.NotFound(new { success = false, message = $"Không tìm thấy đơn hàng #{id}." });
+    }
+
+    order.Status = req.Status;
+    await db.SaveChangesAsync();
+
+    return Results.Ok(new
+    {
+        success = true,
+        message = $"Đã cập nhật đơn #{id} sang trạng thái {req.Status}.",
+        orderId = order.Id,
+        status = order.Status
+    });
+});
+
 app.Run();
 
 public record CreateOrderRequest(string CustomerName, int MenuItemId, int Quantity);
+public record UpdateOrderStatusRequest(string Status);

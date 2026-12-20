@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Kitchen.Worker")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+965068d9babe1572ff654bd50a024cf3309f9b12")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+6d7e65df24abac465f604e41cdab8efa4fe7961c")]
 [assembly: System.Reflection.AssemblyProductAttribute("Kitchen.Worker")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Kitchen.Worker")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

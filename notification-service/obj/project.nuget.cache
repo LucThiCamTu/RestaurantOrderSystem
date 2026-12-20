@@ -1,8 +1,10 @@
 {
   "version": 2,
-  "dgSpecHash": "KPcbIUDJmWY=",
+  "dgSpecHash": "iQoqAgDYGh4=",
   "success": true,
   "projectFilePath": "C:\\Users\\Administrator\\RestaurantOrderSystem\\notification-service\\Notification.Service.csproj",
-  "expectedPackageFiles": [],
+  "expectedPackageFiles": [
+    "C:\\Users\\Administrator\\.nuget\\packages\\rabbitmq.client\\6.8.1\\rabbitmq.client.6.8.1.nupkg.sha512"
+  ],
   "logs": []
 }

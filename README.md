@@ -44,7 +44,7 @@ Dự án hỗ trợ khách hàng đặt món trực tuyến, quản lý đơn h�
 - [x] Tuần 3: Xây dựng chức năng đặt món.
 - [x] Tuần 4: Tích hợp RabbitMQ.
 - [x] Tuần 5: Xây dựng Kitchen Worker.
-- [ ] Tuần 6: Quản lý trạng thái đơn hàng.
+- [x] Tuần 6: Quản lý trạng thái đơn hàng.
 - [ ] Tuần 7: Thông báo thời gian thực.
 - [ ] Tuần 8: Kiểm thử và Docker.
 - [ ] Tuần 9: Hoàn thiện dự án.

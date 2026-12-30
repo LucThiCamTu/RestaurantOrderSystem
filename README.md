@@ -52,3 +52,20 @@ Dự án hỗ trợ khách hàng đặt món trực tuyến, quản lý đơn h�
 ## 6. Tác giả
 
 Đề tài 04 - Hệ thống đặt món và xử lý tại bếp.
+
+## Kiến trúc hệ thống (Microservices)
+| Thành phần | Công nghệ | Vai trò |
+| :--- | :--- | :--- |
+| **`client/`** | HTML / CSS / JS (Modern Bistro) | Giao diện Tổng quan, Thực đơn phân trang, Đơn hàng & Bếp, Trạng thái hệ thống |
+| **`order-api`** | .NET 10 Minimal API + PostgreSQL | Quản lý thực đơn, tạo đơn hàng, cập nhật trạng thái & phát sự kiện RabbitMQ |
+| **`kitchen-worker`** | .NET Worker Service + RabbitMQ | Lắng nghe queue `kitchen_orders`, tự động nhận đơn và chuyển sang `Cooking` |
+| **`notification-service`** | .NET Worker Service + RabbitMQ | Lắng nghe queue `order_notifications`, ghi log và thông báo trạng thái đơn theo thời gian thực |
+
+## Chạy nhanh toàn bộ hệ thống
+```powershell
+# Khởi động Docker, 3 microservices và tự động mở giao diện web
+.\run-all.ps1
+
+# Tắt toàn bộ hệ thống sau khi demo xong
+.\stop-all.ps1
+

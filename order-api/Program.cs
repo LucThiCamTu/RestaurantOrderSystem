@@ -170,7 +170,10 @@ app.MapPut("/api/orders/{id:int}/status", async (int id, AppDbContext db, Update
         return Results.BadRequest(new { success = false, message = "Trạng thái không hợp lệ (Pending, Cooking, Completed)." });
     }
 
-    var order = await db.Orders.FindAsync(id);
+    var order = await db.Orders
+        .Include(o => o.MenuItem)
+        .FirstOrDefaultAsync(o => o.Id == id);
+
     if (order == null)
     {
         return Results.NotFound(new { success = false, message = $"Không tìm thấy đơn hàng #{id}." });
@@ -178,6 +181,36 @@ app.MapPut("/api/orders/{id:int}/status", async (int id, AppDbContext db, Update
 
     order.Status = req.Status;
     await db.SaveChangesAsync();
+
+    // Bắn thông báo sang RabbitMQ queue "order_notifications"
+    try
+    {
+        var factory = new ConnectionFactory { HostName = "localhost", Port = 5672 };
+        using var connection = factory.CreateConnection();
+        using var channel = connection.CreateModel();
+
+        channel.QueueDeclare(queue: "order_notifications", durable: true, exclusive: false, autoDelete: false, arguments: null);
+
+        var notifyEvent = new
+        {
+            OrderId = order.Id,
+            order.CustomerName,
+            MenuItemName = order.MenuItem != null ? order.MenuItem.Name : "Món ăn",
+            order.Quantity,
+            order.Status,
+            UpdatedAt = DateTime.UtcNow
+        };
+
+        var body = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(notifyEvent));
+        var props = channel.CreateBasicProperties();
+        props.Persistent = true;
+
+        channel.BasicPublish(exchange: "", routingKey: "order_notifications", basicProperties: props, body: body);
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"[Warning] Không thể gửi thông báo tới RabbitMQ: {ex.Message}");
+    }
 
     return Results.Ok(new
     {
